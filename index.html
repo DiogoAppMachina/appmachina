@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CookLevel — Product Design Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg: #09090b;
+  --bg-raised: #18181b;
+  --bg-card: #1c1c21;
+  --bg-hover: #27272a;
+  --border: #2e2e33;
+  --border-subtle: #232328;
+  --text: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent: #f97316;
+  --accent-dim: rgba(249, 115, 22, 0.12);
+  --accent-glow: rgba(249, 115, 22, 0.25);
+  --green: #22c55e;
+  --green-dim: rgba(34, 197, 94, 0.12);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59, 130, 246, 0.12);
+  --purple: #a855f7;
+  --purple-dim: rgba(168, 85, 247, 0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239, 68, 68, 0.12);
+  --yellow: #eab308;
+  --yellow-dim: rgba(234, 179, 8, 0.12);
+  --cyan: #06b6d4;
+  --cyan-dim: rgba(6, 182, 212, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  padding: 100px 0 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid rgba(249, 115, 22, 0.2);
+  margin-bottom: 24px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(2.4em, 5vw, 3.8em);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  position: relative;
+}
+.hero h1 span { color: var(--accent); }
+.hero .subtitle {
+  font-size: 1.15em;
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0 auto 32px;
+  line-height: 1.6;
+}
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  font-size: 0.82em;
+  color: var(--text-muted);
+}
+.hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+.toc {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(9, 9, 11, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 0;
+  margin-bottom: 48px;
+}
+.toc-inner {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.toc-inner::-webkit-scrollbar { display: none; }
+.toc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.toc-link:hover { color: var(--text); background: var(--bg-hover); }
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+.section {
+  margin-bottom: 80px;
+  scroll-margin-top: 70px;
+}
+.section-header {
+  margin-bottom: 36px;
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.section h2 {
+  font-size: 2em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.section-desc {
+  color: var(--text-secondary);
+  font-size: 1.02em;
+  max-width: 640px;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 16px;
+}
+.card h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card p { color: var(--text-secondary); font-size: 0.94em; }
+.card p:last-child { margin-bottom: 0; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* ============================================================
+   FLOW DIAGRAMS
+   ============================================================ */
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 28px 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.flow-step {
+  flex: 1;
+  min-width: 140px;
+  padding: 20px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  position: relative;
+  text-align: center;
+}
+.flow-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.flow-step:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.flow-step:not(:last-child)::after {
+  content: '\2192';
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2em;
+  color: var(--accent);
+  z-index: 2;
+  background: var(--bg);
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  border-radius: 50%;
+  text-align: center;
+}
+.flow-step .step-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.flow-step .step-title {
+  font-weight: 600;
+  font-size: 0.9em;
+  margin-bottom: 4px;
+}
+.flow-step .step-desc {
+  font-size: 0.78em;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ============================================================
+   PATH VISUALIZATION
+   ============================================================ */
+.path-viz {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
+  margin: 28px 0;
+  overflow: hidden;
+}
+.path-viz h4 {
+  text-align: center;
+  margin-bottom: 32px;
+  font-size: 1.1em;
+  color: var(--text-secondary);
+}
+.path-units {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.path-unit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.path-unit-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85em;
+  flex-shrink: 0;
+}
+.path-unit-num.done { background: var(--green); color: var(--bg); }
+.path-unit-num.current { background: var(--accent); color: var(--bg); animation: pulse 2s infinite; }
+.path-unit-num.locked { background: var(--bg-hover); color: var(--text-muted); border: 2px dashed var(--border); }
+.path-unit-info { flex: 1; }
+.path-unit-name { font-weight: 600; font-size: 0.95em; }
+.path-unit-detail { font-size: 0.82em; color: var(--text-muted); }
+.path-unit-lessons {
+  display: flex;
+  gap: 4px;
+}
+.path-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.path-dot.done { background: var(--green); }
+.path-dot.current { background: var(--accent); animation: pulse 2s infinite; }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  50% { box-shadow: 0 0 0 8px transparent; }
+}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+th {
+  background: var(--bg-raised);
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.82em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+td strong { color: var(--text); }
+
+/* ============================================================
+   TAGS / BADGES
+   ============================================================ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tag-orange { background: var(--accent-dim); color: var(--accent); }
+.tag-green { background: var(--green-dim); color: var(--green); }
+.tag-blue { background: var(--blue-dim); color: var(--blue); }
+.tag-purple { background: var(--purple-dim); color: var(--purple); }
+.tag-red { background: var(--red-dim); color: var(--red); }
+.tag-yellow { background: var(--yellow-dim); color: var(--yellow); }
+.tag-cyan { background: var(--cyan-dim); color: var(--cyan); }
+
+/* ============================================================
+   CALLOUTS
+   ============================================================ */
+.callout {
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin: 24px 0;
+  border: 1px solid;
+}
+.callout-decision {
+  background: var(--accent-dim);
+  border-color: rgba(249, 115, 22, 0.2);
+}
+.callout-decision .callout-title { color: var(--accent); }
+.callout-info {
+  background: var(--blue-dim);
+  border-color: rgba(59, 130, 246, 0.2);
+}
+.callout-info .callout-title { color: var(--blue); }
+.callout-success {
+  background: var(--green-dim);
+  border-color: rgba(34, 197, 94, 0.2);
+}
+.callout-success .callout-title { color: var(--green); }
+.callout-warn {
+  background: var(--yellow-dim);
+  border-color: rgba(234, 179, 8, 0.2);
+}
+.callout-warn .callout-title { color: var(--yellow); }
+
+.callout-title {
+  font-weight: 700;
+  font-size: 0.9em;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.callout p { font-size: 0.92em; color: var(--text-secondary); }
+.callout p:last-child { margin-bottom: 0; }
+
+/* ============================================================
+   LISTS
+   ============================================================ */
+ul, ol { margin: 12px 0 20px 20px; }
+li { margin-bottom: 6px; color: var(--text-secondary); font-size: 0.94em; }
+li strong { color: var(--text); }
+
+/* ============================================================
+   SCREEN MOCKUP
+   ============================================================ */
+.phone-frame {
+  width: 280px;
+  margin: 0 auto;
+  background: var(--bg-raised);
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  padding: 12px;
+  position: relative;
+}
+.phone-notch {
+  width: 100px;
+  height: 24px;
+  background: var(--bg);
+  border-radius: 0 0 14px 14px;
+  margin: 0 auto 12px;
+}
+.phone-screen {
+  background: var(--bg);
+  border-radius: 20px;
+  min-height: 480px;
+  overflow: hidden;
+  font-size: 12px;
+}
+.phone-statusbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 16px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.phone-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px 12px;
+}
+.phone-topbar-streak {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.phone-topbar-xp {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.phone-path-node {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin: 0 auto;
+  position: relative;
+}
+.phone-path-node.active {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-dim), 0 4px 12px var(--accent-glow);
+}
+.phone-path-node.done {
+  background: var(--green);
+}
+.phone-path-node.locked {
+  background: var(--bg-hover);
+  border: 2px dashed var(--border);
+  opacity: 0.5;
+}
+.phone-path-label {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+.phone-unit-header {
+  background: var(--bg-card);
+  margin: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.phone-unit-header h5 {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.phone-unit-header p {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+.phone-path-row {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0;
+  position: relative;
+}
+.phone-path-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 70px;
+}
+.phone-bottombar {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.phone-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 9px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.phone-tab.active { color: var(--accent); }
+.phone-tab-icon {
+  width: 20px;
+  height: 20px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Mockups side by side */
+.mockup-grid {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin: 32px 0;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 64px 0;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  text-align: center;
+  padding: 48px 0 64px;
+  color: var(--text-muted);
+  font-size: 0.82em;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 640px) {
+  .hero { padding: 64px 0 48px; }
+  .hero-meta { flex-direction: column; align-items: center; gap: 8px; }
+  .section h2 { font-size: 1.6em; }
+  .flow { flex-direction: column; }
+  .flow-step { border-radius: var(--radius) !important; }
+  .flow-step:not(:last-child)::after { display: none; }
+  .card-grid { grid-template-columns: 1fr; }
+  .phone-frame { width: 260px; }
+}
+
+/* ============================================================
+   GAMIFICATION VISUAL
+   ============================================================ */
+.xp-bar-demo {
+  background: var(--bg-hover);
+  border-radius: 100px;
+  height: 12px;
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+.xp-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, var(--accent), #fb923c);
+  transition: width 0.5s ease;
+}
+
+.league-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.league-tier {
+  padding: 6px 12px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+}
+.league-tier.highlight {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-badge">Product Design Document</div>
+    <h1>Cook<span>Level</span></h1>
+    <p class="subtitle">Duolingo for cooking. Level up your real cooking skills through a structured, gamified learning path.</p>
+    <div class="hero-meta">
+      <span>AppMachina</span>
+      <span>April 2026</span>
+      <span>v1.0 — MVP</span>
+      <span>iOS + Android</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     STICKY NAV
+     ============================================================ -->
+<div class="toc">
+  <div class="container">
+    <div class="toc-inner">
+      <a href="#product" class="toc-link">Product</a>
+      <a href="#onboarding" class="toc-link">Onboarding</a>
+      <a href="#home" class="toc-link">Home Screen</a>
+      <a href="#units" class="toc-link">Units & Lessons</a>
+      <a href="#cooking" class="toc-link">Cooking Flow</a>
+      <a href="#gamification" class="toc-link">Gamification</a>
+      <a href="#cookie" class="toc-link">Cookie</a>
+      <a href="#screens" class="toc-link">All Screens</a>
+      <a href="#ai" class="toc-link">AI</a>
+      <a href="#data" class="toc-link">Data & APIs</a>
+      <a href="#monetization" class="toc-link">Monetization</a>
+      <a href="#duolingo" class="toc-link">vs. Duolingo</a>
+      <a href="#mvp" class="toc-link">MVP Scope</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ============================================================
+     01 — PRODUCT IDENTITY
+     ============================================================ -->
+<div class="section" id="product">
+  <div class="section-header">
+    <div class="section-num">01 — Product Identity</div>
+    <h2>What We're Building</h2>
+    <p class="section-desc">A mobile app that teaches people to cook through structured, Duolingo-style progression. No fantasy narrative — pure skill leveling with clean, modern UI.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>The Problem</h4>
+      <p>Recipe apps treat every dish as an isolated event. No progression, no sense that yesterday's skills build toward today's meal. People want to <em>get better</em> at cooking, not just follow instructions.</p>
+    </div>
+    <div class="card">
+      <h4>The Solution</h4>
+      <p>A structured learning path where each lesson teaches a real technique, each completed dish earns XP, and a visible skill tree tracks your growth from kitchen rookie to confident cook.</p>
+    </div>
+    <div class="card">
+      <h4>Core Hook</h4>
+      <p>The RPG progression. People open the app because they want to see their cooking skills visualized, level up, and unlock new cuisines. The gamification <em>is</em> the product.</p>
+    </div>
+    <div class="card">
+      <h4>Design Tone</h4>
+      <p>Minimal, clean, modern — with a warm mascot at its heart. Think Duolingo's clarity meets a premium cooking brand. <strong>Cookie</strong>, a sentient chocolate chip cookie with a chef hat, is the emotional anchor: encouraging, never guilt-trippy, and hidden during active cooking so the food stays the star.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-decision">
+    <div class="callout-title">Key Design Decisions</div>
+    <p><strong>Verification:</strong> Honor system. Tap "Done" when finished. Optional photo sharing for social bragging. No forced photo verification — keeps friction zero.</p>
+    <p><strong>AI Role:</strong> Background personalization only. No chatbot, no voice assistant. AI silently adapts the learning path, selects recipes, and adjusts difficulty. Invisible but impactful.</p>
+    <p><strong>Content Source:</strong> Recipes from existing databases (Spoonacular — 365K+ recipes). Curate and gamify what exists, don't create from scratch.</p>
+    <p><strong>Monetization:</strong> Weekly subscription (~$4.99/week). No ads, no cosmetic microtransactions. One clean tier.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     02 — CORE LOOP
+     ============================================================ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">02 — Core Loop</div>
+    <h2>What Happens Every Session</h2>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-label">Step 1</div>
+      <div class="step-title">Open App</div>
+      <div class="step-desc">See skill path, today's suggested lesson, streak counter</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Step 2</div>
+      <div class="step-title">Pick Lesson</div>
+      <div class="step-desc">See recipe, ingredients, time, technique tag</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Step 3</div>
+      <div class="step-title">Cook IRL</div>
+      <div class="step-desc">Step-by-step instructions, timers, large text</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Step 4</div>
+      <div class="step-title">Mark Done</div>
+      <div class="step-desc">Tap "I'm Done", optional photo snap</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Step 5</div>
+      <div class="step-title">Level Up</div>
+      <div class="step-desc">Cookie celebrates, XP earned, skill progresses, next lesson unlocks</div>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-title">Session Length Note</div>
+    <p>Unlike Duolingo's 5-minute lessons, cooking takes real time (20-60 min). The app adapts by offering <strong>Quick Lessons</strong> (15 min, simple dishes) and <strong>Deep Lessons</strong> (45-60 min, complex dishes). Streak can also be maintained with a 2-minute Practice quiz on days the user can't cook.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     03 — ONBOARDING
+     ============================================================ -->
+<div class="section" id="onboarding">
+  <div class="section-header">
+    <div class="section-num">03 — Onboarding</div>
+    <h2>First-Time Experience</h2>
+    <p class="section-desc">Duolingo's "play first, profile second" approach. Cookie guides the entire flow, asking questions in its warm, punny voice. No signup wall. The user is cooking within 3 minutes of downloading.</p>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-label">Q1</div>
+      <div class="step-title">Interests</div>
+      <div class="step-desc">Weeknight dinners, baking, world cuisines, meal prep, healthy, impress people</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Q2</div>
+      <div class="step-title">Current Level</div>
+      <div class="step-desc">Burn toast / Follow recipes / Improvise / Advanced</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Q3</div>
+      <div class="step-title">Pace</div>
+      <div class="step-desc">Casual / Regular / Serious / Intense</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Q4</div>
+      <div class="step-title">Dietary</div>
+      <div class="step-desc">Multi-select: Vegetarian, Vegan, GF, Dairy-free, etc.</div>
+    </div>
+  </div>
+
+  <div class="flow" style="margin-top: 0;">
+    <div class="flow-step">
+      <div class="step-label">Q5</div>
+      <div class="step-title">Placement</div>
+      <div class="step-desc">Mini interactive quiz (5 questions). Places user at right spot in path.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Q6</div>
+      <div class="step-title">Show Path</div>
+      <div class="step-desc">"Here's your journey." Personalized path with first lesson highlighted.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Q7</div>
+      <div class="step-title">First Lesson</div>
+      <div class="step-desc">User completes first lesson. Feels the core loop. Gets hooked.</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Then</div>
+      <div class="step-title">Create Account</div>
+      <div class="step-desc">AFTER first lesson. Email/social login. User is now invested.</div>
+    </div>
+  </div>
+
+  <div class="callout callout-success">
+    <div class="callout-title">Why This Works</div>
+    <p>Duolingo's data shows that delaying signup until after the first lesson dramatically improves conversion. The user has already experienced the product and built emotional investment before being asked to commit. We follow this exactly.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     04 — HOME SCREEN
+     ============================================================ -->
+<div class="section" id="home">
+  <div class="section-header">
+    <div class="section-num">04 — Home Screen: The Path</div>
+    <h2>Scrollable Learning Path</h2>
+    <p class="section-desc">A vertical scrollable path of circular lesson nodes grouped into units. Exactly like Duolingo's redesigned home screen.</p>
+  </div>
+
+  <div class="mockup-grid">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-statusbar">
+          <span>9:41</span>
+          <span>100%</span>
+        </div>
+        <div class="phone-topbar">
+          <div class="phone-topbar-streak">12 days</div>
+          <div class="phone-topbar-xp">Level 8 &middot; 420 XP</div>
+        </div>
+
+        <div class="phone-unit-header">
+          <h5>Unit 3 &middot; Pasta & Noodles</h5>
+          <p>Learn sauces, timing, and al dente</p>
+        </div>
+
+        <div class="phone-path-row">
+          <div class="phone-path-item">
+            <div class="phone-path-node done">&#10003;</div>
+            <div class="phone-path-label">Boil Pasta</div>
+          </div>
+          <div class="phone-path-item">
+            <div class="phone-path-node done">&#10003;</div>
+            <div class="phone-path-label">Aglio e Olio</div>
+          </div>
+          <div class="phone-path-item">
+            <div class="phone-path-node active">3</div>
+            <div class="phone-path-label">Tomato Sauce</div>
+          </div>
+        </div>
+        <div class="phone-path-row">
+          <div class="phone-path-item">
+            <div class="phone-path-node locked">4</div>
+            <div class="phone-path-label">Carbonara</div>
+          </div>
+          <div class="phone-path-item">
+            <div class="phone-path-node locked">5</div>
+            <div class="phone-path-label">Stir-Fry Noodles</div>
+          </div>
+        </div>
+
+        <div class="phone-unit-header" style="opacity: 0.5;">
+          <h5>Unit 4 &middot; Salads & Cold Prep</h5>
+          <p>Vinaigrettes, grain bowls, wraps</p>
+        </div>
+
+        <div class="phone-path-row" style="opacity: 0.3;">
+          <div class="phone-path-item">
+            <div class="phone-path-node locked">1</div>
+            <div class="phone-path-label">Vinaigrette</div>
+          </div>
+          <div class="phone-path-item">
+            <div class="phone-path-node locked">2</div>
+            <div class="phone-path-label">Grain Bowl</div>
+          </div>
+          <div class="phone-path-item">
+            <div class="phone-path-node locked">3</div>
+            <div class="phone-path-label">Caesar</div>
+          </div>
+        </div>
+
+        <div style="flex:1;"></div>
+        <div class="phone-bottombar">
+          <div class="phone-tab active"><div class="phone-tab-icon">&#127968;</div>Learn</div>
+          <div class="phone-tab"><div class="phone-tab-icon">&#128170;</div>Practice</div>
+          <div class="phone-tab"><div class="phone-tab-icon">&#128269;</div>Explore</div>
+          <div class="phone-tab"><div class="phone-tab-icon">&#128100;</div>Profile</div>
+          <div class="phone-tab"><div class="phone-tab-icon">&#128101;</div>Social</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Path Mechanics</h4>
+    <ul>
+      <li><strong>Current lesson</strong> pulses/glows with accent color — draws the eye immediately</li>
+      <li><strong>Completed lessons</strong> show a checkmark with green fill</li>
+      <li><strong>Locked lessons</strong> are grey with dashed border — visible but clearly not accessible yet</li>
+      <li><strong>Unit headers</strong> describe what you'll learn: "Pasta &amp; Noodles — Learn sauces, timing, and al dente"</li>
+      <li><strong>Tap a lesson circle</strong> to see popup: recipe name, time estimate, technique practiced, ingredient count</li>
+      <li><strong>Floating "jump to current" button</strong> when you scroll away from your active position</li>
+      <li><strong>Streak + XP always visible</strong> at top of screen</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================
+     05 — UNITS & LESSONS
+     ============================================================ -->
+<div class="section" id="units">
+  <div class="section-header">
+    <div class="section-num">05 — Units &amp; Lessons</div>
+    <h2>Curriculum Structure</h2>
+    <p class="section-desc">10 units for MVP (~55 lessons). After Unit 10, Cuisine Paths unlock as parallel tracks.</p>
+  </div>
+
+  <div class="path-viz">
+    <h4>MVP Learning Path</h4>
+    <div class="path-units">
+      <div class="path-unit">
+        <div class="path-unit-num done">1</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Kitchen Basics</div>
+          <div class="path-unit-detail">Knife safety, basic cuts, boiling, seasoning</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot done"></div><div class="path-dot done"></div><div class="path-dot done"></div>
+          <div class="path-dot done"></div><div class="path-dot done"></div><div class="path-dot done"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num done">2</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Eggs &amp; Breakfast</div>
+          <div class="path-unit-detail">Scrambled, fried, omelette, pancakes, frittata</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot done"></div><div class="path-dot done"></div><div class="path-dot done"></div>
+          <div class="path-dot done"></div><div class="path-dot done"></div><div class="path-dot done"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num current">3</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Pasta &amp; Noodles</div>
+          <div class="path-unit-detail">Boiling, aglio e olio, tomato sauce, carbonara, stir-fry noodles</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot done"></div><div class="path-dot done"></div><div class="path-dot current"></div>
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num locked">4</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Salads &amp; Cold Prep</div>
+          <div class="path-unit-detail">Vinaigrettes, grain bowls, wraps, no-cook skills</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+          <div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num locked">5</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Saut&eacute;ing &amp; Pan Work</div>
+          <div class="path-unit-detail">Heat control, vegetables, chicken, stir-fry</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num locked">6</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Soups &amp; Stews</div>
+          <div class="path-unit-detail">Stocks, simple soups, chili, one-pot meals</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num locked">7</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Baking Basics</div>
+          <div class="path-unit-detail">Measuring, cookies, banana bread, simple cake</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num locked">8</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Rice &amp; Grains</div>
+          <div class="path-unit-detail">Rice methods, risotto, quinoa bowls, fried rice</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+          <div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num locked">9</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Sauces &amp; Dressings</div>
+          <div class="path-unit-detail">Pan sauce, b&eacute;chamel, chimichurri, gravy</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+          <div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+      <div class="path-unit">
+        <div class="path-unit-num locked">10</div>
+        <div class="path-unit-info">
+          <div class="path-unit-name">Your First Feast</div>
+          <div class="path-unit-detail">Multi-component meal using all skills — the "boss level"</div>
+        </div>
+        <div class="path-unit-lessons">
+          <div class="path-dot"></div><div class="path-dot"></div><div class="path-dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-title">Post-Unit 10: Cuisine Paths</div>
+    <p>After completing the foundation, parallel <strong>Cuisine Paths</strong> unlock: Italian, Mexican, Thai, Indian, Japanese, Korean, French, Middle Eastern. Each is a self-contained track of 6-8 units (~30-40 lessons) that the user chooses. Still linear within each path, but the user picks which cuisine to pursue. This is the endgame content that keeps premium subscribers engaged for months.</p>
+  </div>
+
+  <div class="card">
+    <h4>Lesson Anatomy</h4>
+    <p>Every lesson node maps to one real cooking session and contains:</p>
+    <ul>
+      <li><strong>One recipe</strong> sourced from Spoonacular database (matched to skill level and dietary preferences)</li>
+      <li><strong>Technique tag</strong> — what skill this lesson practices (e.g., "Saut&eacute;ing", "Emulsification")</li>
+      <li><strong>Difficulty rating</strong> — 1-5 stars</li>
+      <li><strong>Time estimate</strong> — prep + cook time</li>
+      <li><strong>Ingredient count</strong> and full list</li>
+      <li><strong>XP reward</strong> — 15-40 XP based on difficulty</li>
+      <li><strong>"What You'll Learn"</strong> summary — the technique or principle this lesson teaches</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================
+     06 — COOKING FLOW
+     ============================================================ -->
+<div class="section" id="cooking">
+  <div class="section-header">
+    <div class="section-num">06 — Cooking Flow</div>
+    <h2>The Cooking Experience</h2>
+    <p class="section-desc">What happens from tapping "Start Cooking" to "Quest Complete". Designed for flour-covered hands at arm's length.</p>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-label">Pre-Cook</div>
+      <div class="step-title">Review</div>
+      <div class="step-desc">Ingredients checklist, time, difficulty, "What You'll Learn"</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Active</div>
+      <div class="step-title">Cooking Mode</div>
+      <div class="step-desc">Full-screen steps, large text, timers, swipe navigation</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Complete</div>
+      <div class="step-title">"I'm Done"</div>
+      <div class="step-desc">Tap to complete, optional photo snap</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">Reward</div>
+      <div class="step-title">Quest Complete</div>
+      <div class="step-desc">Animation, XP breakdown, thumbs up/down, next lesson</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>Cooking Mode UX</h4>
+      <ul>
+        <li>One step per screen — no scrolling</li>
+        <li>Extra-large text (readable from 3 feet)</li>
+        <li>Swipe right = next step, left = previous</li>
+        <li>Inline timers with loud audio alerts</li>
+        <li>Screen stays on (no auto-dim)</li>
+        <li>Progress bar: "Step 3 of 12"</li>
+        <li>Minimal chrome — no distracting UI</li>
+        <li><strong>Cookie is HIDDEN</strong> — kitchen-first principle, no mascot distraction</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Completion Screen</h4>
+      <ul>
+        <li>Cookie goes ecstatic + confetti animation + level-up sound</li>
+        <li>XP breakdown: Base + Streak + First-Cook</li>
+        <li>"Snap a photo?" — opens camera, optional</li>
+        <li>"How did it go?" — thumbs up/down + note</li>
+        <li>Skill progress bar fills</li>
+        <li>"Next Lesson" preview card</li>
+        <li>Entry saved to Cook's Journal</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-decision">
+    <div class="callout-title">The UX Moat: Cooking Mode</div>
+    <p>This is where every competitor fails. SideChef has step-by-step, but it's still a phone UI designed for scrolling. Our Cooking Mode is purpose-built for a flour-covered hand at arm's length: one step per screen, massive text, swipe-only navigation, built-in timers. It's the single most important UX feature to get right.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     07 — GAMIFICATION SYSTEMS
+     ============================================================ -->
+<div class="section" id="gamification">
+  <div class="section-header">
+    <div class="section-num">07 — Gamification Systems</div>
+    <h2>What Makes It Addictive</h2>
+    <p class="section-desc">Every mechanic is borrowed from Duolingo's proven playbook, adapted for cooking's unique session length.</p>
+  </div>
+
+  <div class="card">
+    <h4>Streaks — The #1 Retention Driver</h4>
+    <p>Complete at least 1 lesson or 1 practice session per day to maintain streak. Duolingo's data: users who maintain a 7-day streak are <strong>3.6x more likely</strong> to stay engaged long-term.</p>
+    <ul>
+      <li><strong>Streak counter</strong> — always visible on home screen</li>
+      <li><strong>Streak Freeze</strong> — protects 1 missed day. Costs gems. Users get 1 free to start.</li>
+      <li><strong>Streak milestones</strong> — celebrations at 7, 14, 30, 60, 100, 365 days</li>
+      <li><strong>Push notification</strong> — Cookie's pleading face: "Our streak... don't let it crumble!" in the evening</li>
+      <li><strong>Streak recovery</strong> — miss 1 day? "Restore your streak for 50 gems" within 24 hours</li>
+    </ul>
+    <p>Duolingo found Streak Freeze alone <strong>reduced churn by 21%</strong>.</p>
+  </div>
+
+  <div class="card">
+    <h4>XP &amp; Leveling</h4>
+    <p>Every action earns XP. XP fills a level bar. Levels unlock new units.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Action</th><th>XP</th><th>Notes</th></tr>
+      <tr><td><strong>Complete a lesson</strong></td><td>15-40</td><td>Scales with recipe difficulty (1-5 stars)</td></tr>
+      <tr><td><strong>Practice quiz</strong></td><td>5-10</td><td>Maintains streak without cooking</td></tr>
+      <tr><td><strong>First-cook bonus</strong></td><td>+50%</td><td>First time making any recipe</td></tr>
+      <tr><td><strong>Streak bonus</strong></td><td>+10%/day</td><td>Caps at 7 consecutive days = +70%</td></tr>
+      <tr><td><strong>Share a photo</strong></td><td>+5</td><td>Social engagement reward</td></tr>
+    </table>
+    </div>
+    <p><strong>Weekly XP goal</strong> (user-chosen pace):</p>
+    <div class="league-tiers">
+      <div class="league-tier">Casual: 30 XP</div>
+      <div class="league-tier highlight">Regular: 75 XP</div>
+      <div class="league-tier">Serious: 150 XP</div>
+      <div class="league-tier">Intense: 250 XP</div>
+    </div>
+    <p style="margin-top: 12px;">XP bar example (Level 8, 420/500 XP):</p>
+    <div class="xp-bar-demo"><div class="xp-bar-fill" style="width: 84%;"></div></div>
+    <p style="font-size: 0.82em; color: var(--text-muted);">80 XP to Level 9</p>
+  </div>
+
+  <div class="card">
+    <h4>Leagues &amp; Leaderboards</h4>
+    <p>Weekly competitive leagues with 30 users each. Reshuffled every Monday. Duolingo found leaderboards <strong>increased learning time by 17%</strong> and <strong>tripled</strong> highly-engaged users.</p>
+    <div class="league-tiers">
+      <div class="league-tier" style="color: #cd7f32;">Bronze</div>
+      <div class="league-tier" style="color: #c0c0c0;">Silver</div>
+      <div class="league-tier" style="color: #ffd700;">Gold</div>
+      <div class="league-tier" style="color: #3b82f6;">Sapphire</div>
+      <div class="league-tier" style="color: #ef4444;">Ruby</div>
+      <div class="league-tier" style="color: #22c55e;">Emerald</div>
+      <div class="league-tier" style="color: #a855f7;">Amethyst</div>
+      <div class="league-tier" style="color: #e2e8f0;">Pearl</div>
+      <div class="league-tier" style="color: #374151; background: #d1d5db;">Obsidian</div>
+      <div class="league-tier" style="color: #06b6d4; border-color: #06b6d4; background: var(--cyan-dim);">Diamond</div>
+    </div>
+    <ul style="margin-top: 12px;">
+      <li>Top 10 in each league <strong>promote</strong> to next tier</li>
+      <li>Bottom 5 <strong>demote</strong> to previous tier</li>
+      <li>Resets every Monday — fresh competition weekly</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4>Gems (In-App Currency)</h4>
+    <p>Earned through gameplay, spent on utility items. NOT purchasable with real money — keeps it fair.</p>
+    <ul>
+      <li><strong>Earn from:</strong> Lesson completion, streak milestones, league placement, achievements</li>
+      <li><strong>Spend on:</strong> Streak Freeze (50 gems), Streak Restore (100 gems)</li>
+      <li>Simple economy — not a monetization vector, purely engagement</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4>Badges &amp; Achievements</h4>
+    <p>Displayed on profile. Social bragging rights. Milestone markers.</p>
+    <div class="league-tiers">
+      <div class="league-tier tag-orange">First Meal</div>
+      <div class="league-tier tag-green">7-Day Streak</div>
+      <div class="league-tier tag-blue">Pasta Pro</div>
+      <div class="league-tier tag-purple">World Traveler</div>
+      <div class="league-tier tag-yellow">Speed Chef</div>
+      <div class="league-tier tag-cyan">100 Lessons</div>
+      <div class="league-tier tag-red">Boss Slayer</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     08 — COOKIE MASCOT
+     ============================================================ -->
+<div class="section" id="cookie">
+  <div class="section-header">
+    <div class="section-num">08 — App Mascot</div>
+    <h2>Meet Cookie</h2>
+    <p class="section-desc">A sentient chocolate chip cookie with a chef hat. The emotional core of CookLevel — your always-present cooking companion who reacts, evolves, and makes you feel things.</p>
+  </div>
+
+  <!-- Cookie SVG Illustration -->
+  <div style="text-align:center; margin: 24px 0 32px;">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="160" height="160" style="filter: drop-shadow(0 8px 24px rgba(212,136,62,0.3));">
+      <circle cx="100" cy="100" r="85" fill="#d4883e"/>
+      <circle cx="100" cy="100" r="82" fill="none" stroke="#b87130" stroke-width="2" opacity="0.3"/>
+      <circle cx="65" cy="60" r="8" fill="#5c3a1e"/>
+      <circle cx="130" cy="55" r="6" fill="#5c3a1e"/>
+      <circle cx="55" cy="115" r="7" fill="#5c3a1e"/>
+      <circle cx="140" cy="120" r="9" fill="#5c3a1e"/>
+      <circle cx="110" cy="150" r="6" fill="#5c3a1e"/>
+      <circle cx="75" cy="150" r="5" fill="#5c3a1e"/>
+      <ellipse cx="78" cy="88" rx="14" ry="16" fill="white"/>
+      <ellipse cx="122" cy="88" rx="14" ry="16" fill="white"/>
+      <circle cx="82" cy="90" r="7" fill="#2d1f0e"/>
+      <circle cx="126" cy="90" r="7" fill="#2d1f0e"/>
+      <circle cx="84" cy="87" r="3" fill="white"/>
+      <circle cx="128" cy="87" r="3" fill="white"/>
+      <path d="M82 112 Q100 130 118 112" fill="none" stroke="#2d1f0e" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="62" cy="104" rx="10" ry="7" fill="#e8a85c" opacity="0.5"/>
+      <ellipse cx="138" cy="104" rx="10" ry="7" fill="#e8a85c" opacity="0.5"/>
+      <ellipse cx="100" cy="22" rx="40" ry="28" fill="white"/>
+      <ellipse cx="100" cy="30" rx="35" ry="20" fill="white"/>
+      <rect x="65" y="30" width="70" height="16" fill="white"/>
+      <rect x="62" y="42" width="76" height="8" rx="2" fill="#f0dcc4"/>
+    </svg>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>&#127850; Character</h4>
+      <p>A sentient chocolate chip cookie: round, golden-brown (#D4883E), with big doe eyes, visible chocolate chips that shift with mood, and a tiny white chef hat. Cookie bounces, never walks — no legs, pure charm.</p>
+    </div>
+    <div class="card">
+      <h4>&#128149; Personality</h4>
+      <p>Warm, encouraging, slightly cheeky. Loves food puns: "You're on a roll!" "That was butter than yesterday!" "Don't crumble now!" Gets pouty when you skip — never angry, never guilt-trippy.</p>
+    </div>
+    <div class="card">
+      <h4>&#127919; Core Purpose</h4>
+      <p>Parasocial accountability. A corporate push notification is annoying. A sad Cookie with big pleading eyes? You'll cook tonight. Research shows anthropomorphic feedback drives <strong>55% higher retention</strong> than abstract interfaces.</p>
+    </div>
+    <div class="card">
+      <h4>&#129504; Why a Cookie?</h4>
+      <p>A human chef creates performance anxiety. A cookie is inherently non-threatening, universally loved, and meta — it's literally something you'd bake. Nobody feels judged by a cookie. Duo is wisdom (owl), Cookie is warmth (baked good).</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>12 Emotional States</h4>
+    <p>Cookie's face is the app's emotional feedback system. Each state maps to a specific trigger:</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>State</th><th>Trigger</th><th>Expression</th></tr>
+      <tr><td><strong>&#128522; Happy</strong></td><td>Default / user active</td><td>Wide smile, bright eyes, gentle bounce</td></tr>
+      <tr><td><strong>&#129321; Ecstatic</strong></td><td>Lesson complete / Level up</td><td>Star eyes, huge grin, jumps with confetti</td></tr>
+      <tr><td><strong>&#128524; Proud</strong></td><td>New badge / Skill mastery</td><td>Closed eyes, serene smile, upward tilt</td></tr>
+      <tr><td><strong>&#128293; Fired Up</strong></td><td>Streak milestone (7/30/100)</td><td>Flame eyes, determined grin, vibrating</td></tr>
+      <tr><td><strong>&#129402; Pleading</strong></td><td>Streak at risk (THE retention weapon)</td><td>Giant puppy eyes, slight tremble, quivering lip</td></tr>
+      <tr><td><strong>&#128546; Sad</strong></td><td>Streak lost</td><td>Downturned mouth, single tear, dimmer color</td></tr>
+      <tr><td><strong>&#129300; Curious</strong></td><td>Explore tab / browsing</td><td>One eyebrow raised, slight head tilt, hat askew</td></tr>
+      <tr><td><strong>&#128564; Sleepy</strong></td><td>Inactive 3+ days</td><td>Heavy eyelids, yawning, hat drooping</td></tr>
+      <tr><td><strong>&#128521; Cheeky</strong></td><td>Quiz time / practice</td><td>Winking, tongue out, playful hat flip</td></tr>
+      <tr><td><strong>&#128562; Impressed</strong></td><td>Perfect score / hard recipe</td><td>Wide open mouth, raised eyebrows, sparks around</td></tr>
+      <tr><td><strong>&#128170; Encouraging</strong></td><td>Difficult recipe attempt</td><td>Thumbs up (tiny stub arm), warm smile, nod</td></tr>
+      <tr><td><strong>&#128591; Grateful</strong></td><td>Photo shared / subscription</td><td>Heart eyes, blushing intensely, small hearts float</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>5-Stage Evolution</h4>
+    <p>Cookie physically grows as the user progresses — creating long-term investment. Players who've evolved Cookie from Raw Dough to Master Cookie feel genuine ownership.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Stage</th><th>Levels</th><th>Body Color</th><th>Chips</th><th>Hat</th><th>Idle Anim</th></tr>
+      <tr><td><strong>Raw Dough</strong></td><td>1–2</td><td>Pale beige #E8D5B8</td><td>2–3, faint</td><td>Paper hat, floppy</td><td>Slow wobble</td></tr>
+      <tr><td><strong>Half-Baked</strong></td><td>3–5</td><td>Light tan #D4A95A</td><td>4, medium</td><td>Small toque, slightly crooked</td><td>Gentle bounce</td></tr>
+      <tr><td><strong>Golden</strong></td><td>6–11</td><td>Golden #D4883E</td><td>5–6, rich</td><td>Proper white toque</td><td>Confident bounce + wink</td></tr>
+      <tr><td><strong>Perfectly Baked</strong></td><td>12–24</td><td>Deep golden #C47A32</td><td>7, prominent</td><td>Tall toque + band</td><td>Chef's kiss + sparkles</td></tr>
+      <tr><td><strong>Master Cookie</strong></td><td>25+</td><td>Rich brown #A66829</td><td>8+, glow</td><td>Gold toque + star pin</td><td>Floating + aura + particles</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Screen Integration Map</h4>
+    <p>Where Cookie appears and what it does on each screen:</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Screen</th><th>Cookie's Role</th><th>Sample Line</th></tr>
+      <tr><td><strong>Onboarding</strong></td><td>Guides the flow, asks questions</td><td>"Hey! I'm Cookie. Let's find out what you like to cook!"</td></tr>
+      <tr><td><strong>Home Path</strong></td><td>Sits at top, bounces, reacts to selection</td><td>"Ooh, knife skills today? Let's get choppin'!"</td></tr>
+      <tr><td><strong>Lesson Detail</strong></td><td>Encourages before start</td><td>"Carbonara? Bold choice. You've got this!"</td></tr>
+      <tr><td><strong>Cooking Mode</strong></td><td style="color: var(--red);"><strong>HIDDEN</strong> — kitchen-first principle</td><td>—</td></tr>
+      <tr><td><strong>Quest Complete</strong></td><td>Ecstatic celebration, XP delivery</td><td>"You did THAT?! 35 XP — you're on fire!"</td></tr>
+      <tr><td><strong>Streak at Risk</strong></td><td>Pleading face — the #1 retention mechanic</td><td>"Our streak... don't let it crumble!"</td></tr>
+      <tr><td><strong>Profile</strong></td><td>Reflects current evolution stage</td><td>Displays user's Cookie evolution</td></tr>
+      <tr><td><strong>Practice</strong></td><td>Cheeky quiz host</td><td>"Pop quiz, hot chef! What temp for medium-rare?"</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Notification Voice</h4>
+    <p>Cookie voices all push notifications with an ethical escalation timeline:</p>
+    <ul>
+      <li><strong>6 hours:</strong> No notification — don't interrupt the day</li>
+      <li><strong>12–20 hours:</strong> Gentle — "Something smells good... oh wait, that's tomorrow's lesson!"</li>
+      <li><strong>20–24 hours:</strong> Streak risk — "Our 12-day streak... don't let it crumble! &#128546;"</li>
+      <li><strong>1–3 days:</strong> Warm comeback — "Your kitchen misses you. Quick practice round?"</li>
+      <li><strong>3–7 days:</strong> Playful — "I've been practicing my puns. Come back so I can use them!"</li>
+      <li><strong>14+ days:</strong> <strong>SILENCE.</strong> Full stop. Respect the user. When they return: "You're back! I kept your spot warm."</li>
+    </ul>
+  </div>
+
+  <div class="callout callout-decision">
+    <div class="callout-title">Cookie vs. Duo: The Ethical Difference</div>
+    <p>Duolingo's Duo uses passive-aggression that's gone viral ("These reminders don't seem to be working...") and has drawn criticism for anxiety and guilt. Cookie takes a fundamentally different approach: <strong>warmth over guilt</strong>. Cookie is sad when you leave, not angry. Cookie goes fully silent after 14 days rather than escalating. The retention psychology is the same (loss aversion, parasocial bonding), but the emotional register is nurturing, not manipulative. We want users to come back because they want to — not because they feel bad.</p>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-title">Animation Tech</div>
+    <p>Cookie is designed for <strong>Rive</strong> (or Lottie) — the circle-based geometry makes bone rigging simple. All 12 emotion states controlled by 4 blend parameters: <code>eye_openness</code> (0–1), <code>mouth_curve</code> (–1 to 1), <code>blush_intensity</code> (0–1), <code>hat_tilt</code> (–15° to 15°). Scales from 24px tab icon to 200px hero without quality loss.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     09 — ALL SCREENS
+     ============================================================ -->
+<div class="section" id="screens">
+  <div class="section-header">
+    <div class="section-num">09 — All Screens</div>
+    <h2>Navigation &amp; Tabs</h2>
+    <p class="section-desc">5-tab bottom navigation. The Learn tab is home. Everything else supports the core loop.</p>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>Tab</th>
+      <th>Purpose</th>
+      <th>Key Features</th>
+      <th>Earns XP?</th>
+    </tr>
+    <tr>
+      <td><strong>Learn</strong></td>
+      <td>The skill path — primary screen</td>
+      <td>Scrollable path, unit headers, lesson popups, streak/XP display</td>
+      <td><span class="tag tag-green">Yes</span></td>
+    </tr>
+    <tr>
+      <td><strong>Practice</strong></td>
+      <td>Quick skill-building without cooking</td>
+      <td>Technique quizzes, ingredient flashcards, timed challenges. Maintains streak on non-cooking days.</td>
+      <td><span class="tag tag-green">Yes (5-10)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Explore</strong></td>
+      <td>Browse the full recipe database</td>
+      <td>Filter by cuisine/time/difficulty/dietary. "What's in my fridge?" pantry search. Preview locked recipes.</td>
+      <td><span class="tag tag-red">No</span></td>
+    </tr>
+    <tr>
+      <td><strong>Profile</strong></td>
+      <td>Your chef card &amp; stats</td>
+      <td>Level, XP, streak, badges, cooking stats, photo gallery, skills overview</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><strong>Social</strong></td>
+      <td>Friends &amp; competition</td>
+      <td>Friends feed, weekly challenges, friend leaderboard, add friends. No messaging (MVP).</td>
+      <td>—</td>
+    </tr>
+  </table>
+  </div>
+</div>
+
+<!-- ============================================================
+     09 — AI SYSTEM
+     ============================================================ -->
+<div class="section" id="ai">
+  <div class="section-header">
+    <div class="section-num">10 — AI System</div>
+    <h2>Background Personalization</h2>
+    <p class="section-desc">No chatbot, no voice assistant. The AI works invisibly to make the experience feel tailored to each user.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>Path Personalization</h4>
+      <p>Adjusts lesson order and difficulty based on completion speed, thumbs-up/down ratings, and skill gaps. If you're crushing pasta but struggling with sauces, the AI reweights upcoming lessons.</p>
+    </div>
+    <div class="card">
+      <h4>Recipe Selection</h4>
+      <p>Each lesson node needs a recipe. The AI selects the best match from Spoonacular based on dietary restrictions, skill level, ingredient overlap with recent meals, and seasonal availability.</p>
+    </div>
+    <div class="card">
+      <h4>Smart Notifications</h4>
+      <p>Push notification timing and content adapted to when the user typically cooks. Cookie's voice delivers all notifications on an ethical escalation timeline. Learns your routine: "It's 5:30 PM — ready for tonight's lesson?" instead of generic morning reminders. Goes silent after 14 days of inactivity.</p>
+    </div>
+    <div class="card">
+      <h4>Difficulty Scaling</h4>
+      <p>If the user consistently rates dishes "too easy" (thumbs up + fast completion), the AI bumps difficulty. Struggling? It inserts simpler review lessons. Keeps the user in flow state.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     10 — DATA & APIs
+     ============================================================ -->
+<div class="section" id="data">
+  <div class="section-header">
+    <div class="section-num">11 — Data &amp; APIs</div>
+    <h2>Content &amp; Infrastructure</h2>
+    <p class="section-desc">How we source 365K+ recipes without creating content from scratch.</p>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>Service</th>
+      <th>What It Provides</th>
+      <th>Cost</th>
+      <th>Usage</th>
+    </tr>
+    <tr>
+      <td><strong>Spoonacular API</strong></td>
+      <td>365K+ recipes, nutrition data, allergen detection, ingredient substitutions, semantic search</td>
+      <td>Free tier for dev; $29-149/mo at scale</td>
+      <td>Primary recipe database. Every lesson pulls a recipe from here.</td>
+    </tr>
+    <tr>
+      <td><strong>Unsplash / Pexels</strong></td>
+      <td>High-quality food photography</td>
+      <td>Free (with attribution)</td>
+      <td>Recipe hero images for lessons. Supplement with Spoonacular's images.</td>
+    </tr>
+    <tr>
+      <td><strong>USDA FoodData Central</strong></td>
+      <td>Authoritative nutrition data</td>
+      <td>Free (public domain)</td>
+      <td>Cross-reference with Spoonacular for nutrition accuracy.</td>
+    </tr>
+    <tr>
+      <td><strong>Firebase / Supabase</strong></td>
+      <td>Auth, database, real-time sync, push notifications</td>
+      <td>Free tier → usage-based</td>
+      <td>Backend infrastructure. User data, progress, social features.</td>
+    </tr>
+    <tr>
+      <td><strong>LLM API (Claude / GPT)</strong></td>
+      <td>AI personalization engine</td>
+      <td>$0.01-0.05 per interaction</td>
+      <td>Path personalization, recipe matching, notification content.</td>
+    </tr>
+  </table>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-title">Content Curation Layer</div>
+    <p>Not every Spoonacular recipe becomes a lesson. A curation layer (initially manual, later AI-assisted) selects and orders recipes that teach specific skills in the right progression. For MVP, the 55 lessons in Units 1-10 are hand-curated from the database. Cuisine Paths can be more automated since the foundation skills are already taught.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     11 — MONETIZATION
+     ============================================================ -->
+<div class="section" id="monetization">
+  <div class="section-header">
+    <div class="section-num">12 — Monetization</div>
+    <h2>Weekly Subscription</h2>
+    <p class="section-desc">One clean subscription tier. No ads, no cosmetic microtransactions, no confusion.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="border-color: var(--border);">
+      <h4>Free Tier</h4>
+      <p><strong>Price:</strong> $0</p>
+      <ul>
+        <li>Full onboarding + placement</li>
+        <li>Units 1-2 complete (12 lessons)</li>
+        <li>Practice tab (3 sessions/day limit)</li>
+        <li>Streak tracking + gems</li>
+        <li>Basic profile</li>
+      </ul>
+      <p style="margin-top: 12px;"><span class="tag tag-blue">1-2 weeks of real content</span></p>
+    </div>
+    <div class="card" style="border-color: var(--accent);">
+      <h4 style="color: var(--accent);">CookLevel Premium</h4>
+      <p><strong>Price:</strong> $4.99/week (or $49.99/year option)</p>
+      <ul>
+        <li>All 10 units + all Cuisine Paths</li>
+        <li>Unlimited practice sessions</li>
+        <li>Leagues &amp; leaderboards</li>
+        <li>AI-personalized path</li>
+        <li>Full Explore tab + "What's in my fridge"</li>
+        <li>Social features (friends, challenges)</li>
+        <li>Cook's Journal</li>
+      </ul>
+      <p style="margin-top: 12px;"><span class="tag tag-orange">Paywall after Unit 2</span></p>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <div class="callout-title">Conversion Strategy</div>
+    <p>The free tier must be genuinely useful — not a crippled demo. 12 lessons across 2 units is 1-2 weeks of real content. The user builds the habit, feels progression, and <em>wants</em> more. The paywall should feel like "I want to continue" not "I'm blocked." Duolingo's model proves this: 80% of DAUs are free, but free users create the community that retains paying users.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     12 — DUOLINGO COMPARISON
+     ============================================================ -->
+<div class="section" id="duolingo">
+  <div class="section-header">
+    <div class="section-num">13 — CookLevel vs. Duolingo</div>
+    <h2>What We Borrow, What We Change, and Why</h2>
+    <p class="section-desc">CookLevel is modeled after Duolingo's proven mechanics, but cooking has fundamentally different constraints than language learning. This is where we diverge.</p>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th style="width: 20%;">Dimension</th>
+      <th style="width: 40%;">Duolingo</th>
+      <th style="width: 40%;">CookLevel</th>
+    </tr>
+    <tr>
+      <td><strong>Session Length</strong></td>
+      <td>2-5 minutes per lesson. Quick, bite-sized. Users complete multiple lessons per day easily.</td>
+      <td>20-60 minutes per lesson (actual cooking time). One lesson per day is the norm. This fundamentally changes pacing, notifications, and streak design.</td>
+    </tr>
+    <tr>
+      <td><strong>Lesson Format</strong></td>
+      <td>Interactive on-screen exercises: tap matching pairs, fill blanks, translate sentences. All digital, all on the phone.</td>
+      <td>Real-world activity guided by the phone. The user chops, stirs, tastes — the phone sits on the counter as a guide. Requires "Cooking Mode" UX that Duolingo doesn't need.</td>
+    </tr>
+    <tr>
+      <td><strong>Verification</strong></td>
+      <td>Automatic. The app checks your answer instantly — right or wrong, immediate feedback loop.</td>
+      <td>Honor system. We can't verify if someone actually cooked carbonara. This is a deliberate tradeoff: zero friction > rigorous verification. Optional photo sharing adds a soft social verification layer.</td>
+    </tr>
+    <tr>
+      <td><strong>Streak Maintenance</strong></td>
+      <td>Easy — complete a 2-min lesson. Very low bar to maintain streak, which is why it works so well.</td>
+      <td>Harder — cooking a full meal every day isn't realistic for most people. We solve this with the <strong>Practice tab</strong> (2-min quizzes count toward streak) so users don't lose streaks on non-cooking days.</td>
+    </tr>
+    <tr>
+      <td><strong>Onboarding</strong></td>
+      <td>7-step flow → placement test → first lesson. Account creation delayed until after first lesson. "Play first, profile second."</td>
+      <td><span class="tag tag-green">BORROWED</span> Identical approach. 6-step flow → placement quiz → first lesson → then account creation. Proven to maximize conversion.</td>
+    </tr>
+    <tr>
+      <td><strong>Path Structure</strong></td>
+      <td>Single scrollable path with circle nodes grouped into units. Linear with occasional branching. Unit headers describe content.</td>
+      <td><span class="tag tag-green">BORROWED</span> Identical visual structure. Scrollable path, circle nodes, unit headers. Same winding pattern. After Unit 10, we add cuisine paths as parallel tracks — Duolingo doesn't have this equivalent.</td>
+    </tr>
+    <tr>
+      <td><strong>XP &amp; Leveling</strong></td>
+      <td>XP for every action. Weekly XP goal (Casual/Regular/Serious/Intense). Level bar fills.</td>
+      <td><span class="tag tag-green">BORROWED</span> Same system, same pace options. XP values adjusted for longer session lengths (15-40 XP per lesson vs. Duolingo's smaller increments for shorter lessons).</td>
+    </tr>
+    <tr>
+      <td><strong>Leagues</strong></td>
+      <td>30-person weekly leagues. 10 tiers. Top 10 promote, bottom 5 demote. Reset every Monday. Increased learning time by 17%.</td>
+      <td><span class="tag tag-green">BORROWED</span> Identical mechanic and tier structure. Deferred to V1.1 (needs critical mass of users). Same 30-person pools, same promotion/demotion rules.</td>
+    </tr>
+    <tr>
+      <td><strong>Hearts / Lives</strong></td>
+      <td>Hearts system limits mistakes. Lose a heart for each wrong answer. Run out = wait or pay. Increased attention and reduced careless errors.</td>
+      <td><span class="tag tag-red">REMOVED</span> No hearts system. Cooking doesn't have "wrong answers" in the same way. You can't "fail" a recipe step. The honor system means there's no mistake to penalize.</td>
+    </tr>
+    <tr>
+      <td><strong>Gems / Currency</strong></td>
+      <td>Earned through gameplay. Spent on Streak Freezes, hearts refill, bonus content. Deep economy.</td>
+      <td><span class="tag tag-yellow">SIMPLIFIED</span> Same earn mechanics. Spending limited to Streak Freeze and Streak Restore only. No hearts to refill. Simpler economy keeps it clean. Deferred to V1.2.</td>
+    </tr>
+    <tr>
+      <td><strong>Content</strong></td>
+      <td>All content created internally by language experts. Exercises are procedurally generated from a grammar/vocabulary database.</td>
+      <td><span class="tag tag-orange">DIFFERENT</span> Recipes sourced from Spoonacular (365K+ recipes). Curated and tagged by the team, not created from scratch. AI handles personalization and recipe selection. Massively reduces content cost.</td>
+    </tr>
+    <tr>
+      <td><strong>Mascot / Tone</strong></td>
+      <td>Duo the owl. Playful, sometimes passive-aggressive notifications. Strong brand personality. Meme-worthy.</td>
+      <td><span class="tag tag-green">BORROWED</span> <strong>Cookie</strong> — a sentient chocolate chip cookie with a chef hat. Same mascot-driven retention mechanics, but warm instead of passive-aggressive. 12 emotional states, 5-stage evolution, goes silent after 14 days (no guilt). Hidden during Cooking Mode so food stays the star.</td>
+    </tr>
+    <tr>
+      <td><strong>Monetization</strong></td>
+      <td>Freemium: generous free tier (80% of DAUs are free). Super Duolingo subscription removes ads, adds hearts refill, streak repair. $7.99/month or $83.99/year.</td>
+      <td><span class="tag tag-orange">DIFFERENT</span> Weekly subscription ($4.99/week or $49.99/year). No ads at all — even free tier is ad-free. Paywall after Unit 2 (12 lessons). Tighter free tier than Duolingo but no ads means cleaner experience.</td>
+    </tr>
+    <tr>
+      <td><strong>Practice Mode</strong></td>
+      <td>Spaced repetition reviews of previously learned material. Keeps old skills sharp. Mixed with new content in the path.</td>
+      <td><span class="tag tag-yellow">ADAPTED</span> Practice tab with cooking quizzes, flashcards, timed challenges. Not spaced repetition (you can't "forget" how to make an omelette the same way you forget vocab). Serves a different purpose: streak maintenance on non-cooking days.</td>
+    </tr>
+    <tr>
+      <td><strong>Social</strong></td>
+      <td>Friend Quests (co-op), Friend Streaks, leaderboards. Lightweight social — no messaging, no feed.</td>
+      <td><span class="tag tag-yellow">ADAPTED</span> Similar lightweight approach. Add friends feed with photo sharing (food is inherently visual/shareable — language exercises aren't). Weekly community challenges. No messaging. Deferred to V1.1.</td>
+    </tr>
+    <tr>
+      <td><strong>AI</strong></td>
+      <td>Birdbrain AI adapts difficulty per user. Spaced repetition algorithms. Recently added AI conversation practice (Super tier).</td>
+      <td><span class="tag tag-yellow">ADAPTED</span> Background AI only — no interactive AI features. Personalizes recipe selection, path order, difficulty scaling, notification timing. No AI chat or voice. Simpler but effective. Deferred to V1.2.</td>
+    </tr>
+    <tr>
+      <td><strong>Notifications</strong></td>
+      <td>Famously aggressive. "These reminders don't seem to be working. We'll stop sending them." Duo's passive-aggressive personality drives virality.</td>
+      <td><span class="tag tag-yellow">ADAPTED</span> Cookie-voiced notifications: warm and encouraging, never passive-aggressive. "Our streak... don't let it crumble!" Ethical escalation timeline: gentle at 12h, streak-risk at 20h, quiet at 3 days, <strong>fully silent at 14+ days</strong>. AI-timed to when the user typically cooks.</td>
+    </tr>
+  </table>
+  </div>
+
+  <div class="callout callout-decision">
+    <div class="callout-title">The Fundamental Difference</div>
+    <p>Duolingo lessons are 2-5 minute digital exercises you do on your phone. CookLevel lessons are 20-60 minute real-world activities where the phone is a guide, not the playground. This single difference cascades into every design decision: streak maintenance needs a Practice tab escape valve, verification must be honor-based, notifications must respect that cooking is a bigger commitment, and the pace system must account for people who can only cook 2-3 times per week. We borrow Duolingo's engagement mechanics wholesale — including a mascot (Cookie) that drives retention through emotional bonding rather than guilt — but adapt every touch point for the reality of cooking.</p>
+  </div>
+
+  <div class="card">
+    <h4>Summary: What We Borrow vs. What We Change</h4>
+    <div class="card-grid">
+      <div class="card" style="border-color: var(--green); border-width: 2px;">
+        <h4 style="color: var(--green);">Borrowed Directly</h4>
+        <ul>
+          <li>Scrollable path with circle nodes</li>
+          <li>Unit grouping with descriptive headers</li>
+          <li>"Play first, profile second" onboarding</li>
+          <li>Delayed account creation</li>
+          <li>Streak system + Streak Freeze</li>
+          <li>XP + weekly goals + pace selection</li>
+          <li>30-person weekly leagues with promotion/demotion</li>
+          <li>Badges &amp; achievements</li>
+          <li>Gems as in-app currency</li>
+          <li>Mascot-driven retention (Cookie replaces Duo)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color: var(--accent); border-width: 2px;">
+        <h4 style="color: var(--accent);">Changed or Added</h4>
+        <ul>
+          <li>Cooking Mode (hands-free, large text, timers)</li>
+          <li>Practice tab for streak maintenance</li>
+          <li>Honor system verification (no right/wrong)</li>
+          <li>No hearts/lives system</li>
+          <li>Cookie mascot — warm, not passive-aggressive</li>
+          <li>Recipe DB integration (not internal content)</li>
+          <li>Photo sharing social layer</li>
+          <li>Weekly subscription (not monthly)</li>
+          <li>Cuisine Paths as parallel endgame tracks</li>
+          <li>Cookie-voiced notifications (warm, not guilt-based)</li>
+          <li>Mascot evolution system (5 stages)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     13 — MVP SCOPE
+     ============================================================ -->
+<div class="section" id="mvp">
+  <div class="section-header">
+    <div class="section-num">14 — MVP Scope</div>
+    <h2>What Ships First</h2>
+    <p class="section-desc">The minimum set of features that delivers the core value proposition: "I can see myself getting better at cooking."</p>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>Feature</th>
+      <th>MVP?</th>
+      <th>Notes</th>
+    </tr>
+    <tr><td><strong>Onboarding flow (7 steps)</strong></td><td><span class="tag tag-green">YES</span></td><td>Critical for personalization and first impression</td></tr>
+    <tr><td><strong>Learning path (10 units, 55 lessons)</strong></td><td><span class="tag tag-green">YES</span></td><td>The core product. Path + lessons + progression.</td></tr>
+    <tr><td><strong>Cooking Mode (step-by-step + timers)</strong></td><td><span class="tag tag-green">YES</span></td><td>The UX moat. Must be excellent from day one.</td></tr>
+    <tr><td><strong>XP + Leveling + Streak</strong></td><td><span class="tag tag-green">YES</span></td><td>Core gamification loop. Non-negotiable.</td></tr>
+    <tr><td><strong>Practice tab (quizzes)</strong></td><td><span class="tag tag-green">YES</span></td><td>Needed so users can maintain streaks without cooking every day.</td></tr>
+    <tr><td><strong>Profile (stats + badges)</strong></td><td><span class="tag tag-green">YES</span></td><td>Users need to see their progress visualized.</td></tr>
+    <tr><td><strong>Weekly subscription + paywall</strong></td><td><span class="tag tag-green">YES</span></td><td>Revenue from day one.</td></tr>
+    <tr><td><strong>Cookie mascot (3 emotion states MVP)</strong></td><td><span class="tag tag-green">YES</span></td><td>Happy, Ecstatic, Pleading. Core retention mechanic. Full 12 states + evolution in V1.1.</td></tr>
+    <tr><td><strong>Push notifications (Cookie-voiced)</strong></td><td><span class="tag tag-green">YES</span></td><td>Cookie-voiced streak notifications are the #1 retention mechanic.</td></tr>
+    <tr><td><strong>Leagues/Leaderboards</strong></td><td><span class="tag tag-yellow">V1.1</span></td><td>Needs critical mass of users. Ship 2-4 weeks after launch.</td></tr>
+    <tr><td><strong>Social tab (friends, feed)</strong></td><td><span class="tag tag-yellow">V1.1</span></td><td>Same — needs users. Ship with leagues.</td></tr>
+    <tr><td><strong>Cookie full emotions (12 states) + evolution</strong></td><td><span class="tag tag-yellow">V1.1</span></td><td>Full 12 emotional states + 5-stage evolution system. Ships with social for maximum virality.</td></tr>
+    <tr><td><strong>Explore tab (browse recipes)</strong></td><td><span class="tag tag-yellow">V1.1</span></td><td>Nice to have, not core loop. Add after launch.</td></tr>
+    <tr><td><strong>Cuisine Paths (post-Unit 10)</strong></td><td><span class="tag tag-yellow">V1.1</span></td><td>Endgame content. Users won't reach Unit 10 for weeks.</td></tr>
+    <tr><td><strong>AI personalization</strong></td><td><span class="tag tag-purple">V1.2</span></td><td>Can launch with static path. Add AI adaptation once we have user data.</td></tr>
+    <tr><td><strong>Photo sharing</strong></td><td><span class="tag tag-purple">V1.2</span></td><td>Optional feature, not core. Ship when social features are ready.</td></tr>
+    <tr><td><strong>Cook's Journal</strong></td><td><span class="tag tag-purple">V1.2</span></td><td>Retention feature for power users.</td></tr>
+    <tr><td><strong>Gems economy</strong></td><td><span class="tag tag-purple">V1.2</span></td><td>Can launch with simpler streak freeze mechanic.</td></tr>
+  </table>
+  </div>
+
+  <div class="callout callout-success">
+    <div class="callout-title">MVP = Learn + Practice + Profile + Subscription</div>
+    <p>The absolute MVP is: onboarding → learning path with 55 lessons → cooking mode → XP/leveling/streaks → Cookie (3 core emotions) → practice quizzes → profile with stats → Cookie-voiced push notifications → weekly subscription. That's a complete, shippable product that delivers the core value. Cookie's full 12-state emotional system and 5-stage evolution ships in V1.1. Everything else layers on top in V1.1 and V1.2.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+</div><!-- end container -->
+
+<footer>
+  <div class="container">
+    <p style="font-size: 1.1em; font-weight: 600; margin-bottom: 4px;">CookLevel — Product Design Document</p>
+    <p>AppMachina &middot; April 2026 &middot; Version 1.0</p>
+    <p style="margin-top: 12px;">Next step: Implementation Plan</p>
+  </div>
+</footer>
+
+</body>
+</html>
